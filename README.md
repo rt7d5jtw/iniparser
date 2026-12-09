@@ -58,6 +58,8 @@ mvn test
 
 This parser implements key-value pair and section parsing inspired by the [EditorConfig File Format Specification](https://spec.editorconfig.org/#file-format).
 
+This parser is designed for small, read-only datasets (typically 10–500 entries) with a low memory footprint compared to a nested `HashMap` implementation. It stores entries in sorted parallel arrays using quicksort during parsing and binary search for lookups.
+
 - **Encoding & BOM**: Supports UTF-8, UTF-16BE, and UTF-16LE with automatic Byte Order Mark (BOM) detection and stripping. Files without a BOM default to UTF-8.
 - **Legacy Encodings**: To parse older files lacking a BOM (such as Windows-1252 or ISO-8859-1), pass the desired charset explicitly using the overloaded method: `Iniparser.parse(filepath, "Cp1252")`.
 - **Comments** start with `;` or `#` (inline comments are ignored at the end of a value).
@@ -74,3 +76,14 @@ threads = 4
 ```
 
 The parsed values are stored in an **`IniFile`** object returned by `Iniparser.parse(filepath)`. Retrieve values using `inifile.getValue(String section, String key)`.
+
+---
+
+### Design & Performance
+
+| Metric | Sorted Parallel Arrays (This Parser) | Nested `HashMap` |
+| :--- | :--- | :--- |
+| **Lookup time** | $O(\log n)$ | $O(1)$ average |
+| **Parse time** | $O(n \log n)$ (quicksort) | $O(n)$ (hashing + occasional resizing) |
+| **Memory overhead** | Low — exact-fit arrays of `String` references | High — `HashMap` + bucket array per section, plus a `Map.Entry` object per pair |
+| **Mutability** | Poor — requires re-sorting/resizing (read-only) | Excellent — $O(1)$ inserts and deletes |
