@@ -35,7 +35,7 @@ mvn compile
 
 ### How to run tests?
 
-The project uses JUnit 3.8.1 on legacy runtimes (Java 1.3 / 1.4) and JUnit 4.8.2 on modern JVMs (Java 5+). Both libraries are vendored in the `lib/` directory, and `Build.java` dynamically selects the appropriate version and runner.
+The project uses JUnit 3.8.1 for tests. JUnit 3.8.1 is vendored in the `lib/` directory, and `Build.java` uses it to run the tests in `src/test/java/org/iniparser/AppTest.java`.
 
 Java 11+
 ```console
